@@ -5,7 +5,7 @@ import { Transaction, Investment, FutureAccount } from '../types';
 
 // --- HELPERS ---
 export const formatCurrency = (value: number, isPrivacyMode: boolean) => {
-    if (isPrivacyMode) return '****';
+    if (isPrivacyMode) return 'R$ ▬▬▬▬▬▬▬';
     return Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 };
 
@@ -38,6 +38,59 @@ export const formatDateInput = (value: string) => {
     return v;
 };
 
+// --- PRIVACY MASK COMPONENT ---
+
+interface PrivacyCurrencyProps {
+    value: number;
+    isPrivate: boolean;
+    className?: string;
+    style?: React.CSSProperties;
+}
+
+export const PrivacyCurrency: React.FC<PrivacyCurrencyProps> = ({ value, isPrivate, className = '', style = {} }) => {
+    if (!isPrivate) {
+        return <span className={className} style={style}>{formatCurrency(value, false)}</span>;
+    }
+
+    // Extrair a cor do estilo ou usar currentColor
+    const textColor = (style as any)?.color || 'currentColor';
+
+    return (
+        <span
+            className={`inline-flex items-center gap-3 ${className}`}
+            style={style}
+            role="img"
+            aria-label="Valor monetário oculto por privacidade"
+        >
+            <span
+                style={{
+                    fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+                    fontWeight: '800',
+                    fontSize: '1em',
+                    color: textColor,
+                    letterSpacing: '-0.02em',
+                    lineHeight: '1',
+                    flexShrink: 0
+                }}
+            >
+                R$
+            </span>
+            <span
+                style={{
+                    display: 'block',
+                    height: '0.4em',
+                    minWidth: '4em',
+                    flex: '1',
+                    maxWidth: '8em',
+                    borderRadius: '100px',
+                    background: textColor,
+                    opacity: 0.9
+                }}
+            />
+        </span>
+    );
+};
+
 // --- DATA: PRESETS FOR WIZARD ---
 
 const PRESETS = {
@@ -65,7 +118,7 @@ export const Card = ({ children, className = "", onClick, isDark, noPadding = fa
       ${noPadding ? '' : 'p-5'}
       ${isDark
                 ? 'bg-[#121214] border border-white/5 text-white'
-                : 'bg-zinc-100 border border-zinc-200 text-zinc-900 shadow-md'} 
+                : 'bg-white border-2 border-zinc-300 text-zinc-900 shadow-lg'}
       ${className}
     `}
     >
@@ -77,8 +130,8 @@ export const EducationalCard = ({ title, subtitle, icon: Icon, color, details, o
     const [isExpanded, setIsExpanded] = useState(false);
 
     return (
-        <div className={`rounded-3xl border transition-all duration-300 overflow-hidden mb-4 ${isDark ? 'bg-[#121214] border-zinc-800' : 'bg-zinc-100 border-zinc-200 shadow-sm'}`}>
-            <div 
+        <div className={`rounded-3xl border-2 transition-all duration-300 overflow-hidden mb-4 ${isDark ? 'bg-[#121214] border-zinc-800' : 'bg-white border-zinc-300 shadow-md'}`}>
+            <div
                 onClick={() => setIsExpanded(!isExpanded)}
                 className="p-5 flex items-center justify-between cursor-pointer hover:bg-zinc-500/5 transition-colors"
             >
@@ -88,21 +141,21 @@ export const EducationalCard = ({ title, subtitle, icon: Icon, color, details, o
                     </div>
                     <div>
                         <h3 className={`font-bold text-lg leading-tight ${isDark ? 'text-white' : 'text-zinc-900'}`}>{title}</h3>
-                        <p className="text-xs font-medium text-zinc-500 mt-0.5">{subtitle}</p>
+                        <p className={`text-xs font-medium mt-0.5 ${isDark ? 'text-zinc-500' : 'text-zinc-600'}`}>{subtitle}</p>
                     </div>
                 </div>
-                <div className={`p-2 rounded-full transition-colors ${isDark ? 'text-zinc-500 bg-zinc-900 group-hover:bg-zinc-800' : 'text-zinc-400 bg-zinc-100'}`}>
+                <div className={`p-2 rounded-full transition-colors ${isDark ? 'text-zinc-500 bg-zinc-900 group-hover:bg-zinc-800' : 'text-zinc-600 bg-zinc-200'}`}>
                     {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
                 </div>
             </div>
 
             <div className={`transition-all duration-500 ease-in-out overflow-hidden ${isExpanded ? 'max-h-[800px] opacity-100' : 'max-h-0 opacity-0'}`}>
-                <div className={`p-6 pt-0 border-t ${isDark ? 'border-zinc-800' : 'border-zinc-100'}`}>
-                   <div className={`mt-4 space-y-4 text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>
+                <div className={`p-6 pt-0 border-t-2 ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
+                   <div className={`mt-4 space-y-4 text-sm leading-relaxed ${isDark ? 'text-zinc-400' : 'text-zinc-700'}`}>
                         {details}
                    </div>
-                   
-                   <button 
+
+                   <button
                         onClick={(e) => { e.stopPropagation(); onAction(); }}
                         className="mt-6 w-full py-4 rounded-xl font-bold text-white flex items-center justify-center gap-2 transition-transform active:scale-95 shadow-lg"
                         style={{ backgroundColor: color }}
@@ -138,10 +191,10 @@ export const ButtonPrimary = ({ children, onClick, icon: Icon, className = "", d
 export const ButtonSecondary = ({ children, onClick, className = "", isDark }: any) => (
     <button
         onClick={onClick}
-        className={`w-full font-bold py-3 px-5 rounded-2xl border transition-all active:scale-95 ${className}
+        className={`w-full font-bold py-3 px-5 rounded-2xl border-2 transition-all active:scale-95 ${className}
       ${isDark
                 ? 'bg-zinc-800 hover:bg-zinc-700 text-white border-zinc-700'
-                : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-900 border-zinc-300'}
+                : 'bg-zinc-100 hover:bg-zinc-200 text-zinc-900 border-zinc-400'}
     `}
     >
         {children}
@@ -218,7 +271,7 @@ export const ModalRegistrar = ({ onClose, isDark, onConfirm, investimentos, cont
 
     const inputStyle = isDark
         ? `w-full bg-zinc-900/50 border border-zinc-700 rounded-2xl py-3 sm:py-4 px-3 sm:px-4 text-white focus:outline-none focus:border-opacity-100`
-        : `w-full bg-white border border-zinc-300 rounded-2xl py-3 sm:py-4 px-3 sm:px-4 text-zinc-900 focus:outline-none focus:border-zinc-400`;
+        : `w-full bg-white border-2 border-zinc-400 rounded-2xl py-3 sm:py-4 px-3 sm:px-4 text-zinc-900 focus:outline-none focus:border-zinc-500`;
 
     return (
         <div className="fixed inset-0 bg-black/80 z-[120] backdrop-blur-md flex items-end sm:items-center justify-center animate-[fade-in_0.2s_ease-out]">
@@ -240,7 +293,7 @@ export const ModalRegistrar = ({ onClose, isDark, onConfirm, investimentos, cont
                         </span>
                     </div>
 
-                    <div className="flex p-1 rounded-xl mb-4 sm:mb-6" style={{ backgroundColor: isDark ? '#1f2937' : '#e5e7eb' }}>
+                    <div className="flex p-1 rounded-xl mb-4 sm:mb-6" style={{ backgroundColor: isDark ? '#1f2937' : '#d4d4d8' }}>
                         {(['ganho', 'gasto', 'investir'] as const).map((t) => (
                             <button
                                 key={t}
@@ -254,7 +307,7 @@ export const ModalRegistrar = ({ onClose, isDark, onConfirm, investimentos, cont
                                                 : 'bg-blue-500 text-white'
                                         : isDark
                                             ? 'text-zinc-400 hover:bg-zinc-700/50'
-                                            : 'text-zinc-600 hover:bg-zinc-300/50'
+                                            : 'text-zinc-700 hover:bg-zinc-300'
                                 }`}
                                 style={{ backgroundColor: tipoPrincipal === t && t === 'ganho' ? themeColor : undefined }}
                             >
@@ -294,12 +347,12 @@ export const ModalRegistrar = ({ onClose, isDark, onConfirm, investimentos, cont
                                         <button
                                             key={st}
                                             onClick={() => setSubTipo(st)}
-                                            className={`p-3 rounded-xl border text-xs font-bold transition-all ${
+                                            className={`p-3 rounded-xl border-2 text-xs font-bold transition-all ${
                                                 subTipo === st
                                                     ? 'text-white'
                                                     : isDark
                                                         ? 'border-zinc-700 text-zinc-500'
-                                                        : 'border-zinc-300 text-zinc-600'
+                                                        : 'border-zinc-400 text-zinc-700'
                                             }`}
                                             style={{
                                                 borderColor: subTipo === st ? themeColor : '',
@@ -319,27 +372,27 @@ export const ModalRegistrar = ({ onClose, isDark, onConfirm, investimentos, cont
                         {tipoPrincipal === 'investir' && (
                             <div className="space-y-3">
                                 {saldoAtual <= 0 || valorNumerico > saldoAtual ? (
-                                    <div className="bg-red-500/10 p-3 rounded-xl border border-red-500/50 text-red-400 text-sm flex items-center gap-2">
+                                    <div className="bg-red-500/10 p-3 rounded-xl border-2 border-red-500/50 text-red-400 text-sm flex items-center gap-2">
                                         <AlertTriangle size={16} />
                                         Saldo insuficiente.
                                     </div>
                                 ) : (
                                     <div className="space-y-2 max-h-40 overflow-y-auto pr-2">
-                                        {totalMetas.length === 0 && <p className={`text-xs ${isDark ? 'text-zinc-600' : 'text-zinc-500'}`}>Crie metas primeiro.</p>}
+                                        {totalMetas.length === 0 && <p className={`text-xs ${isDark ? 'text-zinc-600' : 'text-zinc-600'}`}>Crie metas primeiro.</p>}
                                         {totalMetas.map(item => (
                                             <button
                                                 key={item.id}
                                                 onClick={() => { setAlvoId(item.id); setNome(`Aporte: ${item.nome}`); setSubTipo('investimento'); }}
-                                                className={`w-full text-left p-3 rounded-xl border flex flex-col items-start transition-all ${
+                                                className={`w-full text-left p-3 rounded-xl border-2 flex flex-col items-start transition-all ${
                                                     alvoId === item.id
                                                         ? `border-blue-500 bg-blue-500/10 ${isDark ? 'text-white' : 'text-blue-700'}`
                                                         : isDark
                                                             ? 'border-zinc-700 text-zinc-400 hover:bg-zinc-800/50'
-                                                            : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'
+                                                            : 'border-zinc-400 text-zinc-800 hover:bg-zinc-100'
                                                 }`}
                                             >
                                                 <span className="font-bold text-sm">{item.nome}</span>
-                                                <span className="text-xs text-zinc-500">Total: {formatCurrency((item as Investment).meta || (item as FutureAccount).valorTotal || 0, false)}</span>
+                                                <span className={`text-xs ${isDark ? 'text-zinc-500' : 'text-zinc-600'}`}>Total: {formatCurrency((item as Investment).meta || (item as FutureAccount).valorTotal || 0, false)}</span>
                                             </button>
                                         ))}
                                     </div>
@@ -396,14 +449,14 @@ export const ModalCriarMeta = ({ onClose, isDark, onConfirm, tipo, themeColor, p
 
     return (
         <div className="fixed inset-0 bg-black/80 z-[120] backdrop-blur-md flex items-end sm:items-center justify-center animate-[fade-in_0.2s_ease-out]">
-            <div className={`w-full sm:w-[600px] sm:rounded-3xl rounded-t-3xl p-4 sm:p-6 pb-8 sm:pb-6 animate-[slide-up_0.3s_ease-out] max-h-[85vh] sm:max-h-[90vh] overflow-y-auto ${isDark ? 'bg-[#121214] border border-zinc-800' : 'bg-white border border-zinc-200'}`}>
+            <div className={`w-full sm:w-[600px] sm:rounded-3xl rounded-t-3xl p-4 sm:p-6 pb-8 sm:pb-6 animate-[slide-up_0.3s_ease-out] max-h-[85vh] sm:max-h-[90vh] overflow-y-auto ${isDark ? 'bg-[#121214] border border-zinc-800' : 'bg-white border-2 border-zinc-300'}`}>
 
                 <div className="flex justify-between items-start mb-4 sm:mb-6">
                     <div>
                         <h3 className={`font-black text-xl sm:text-2xl ${isDark ? 'text-white' : 'text-zinc-900'}`}>{title}</h3>
-                        <p className="text-zinc-500 text-xs sm:text-sm">{subtitle}</p>
+                        <p className={`text-xs sm:text-sm ${isDark ? 'text-zinc-500' : 'text-zinc-600'}`}>{subtitle}</p>
                     </div>
-                    <button onClick={onClose} className={`p-2 rounded-full transition-colors shrink-0 ${isDark ? 'bg-zinc-800 text-zinc-400 hover:text-white' : 'bg-zinc-100 text-zinc-600 hover:text-zinc-900'}`}><X size={20}/></button>
+                    <button onClick={onClose} className={`p-2 rounded-full transition-colors shrink-0 ${isDark ? 'bg-zinc-800 text-zinc-400 hover:text-white' : 'bg-zinc-200 text-zinc-700 hover:text-zinc-900'}`}><X size={20}/></button>
                 </div>
 
                 {step === 1 ? (
@@ -415,7 +468,7 @@ export const ModalCriarMeta = ({ onClose, isDark, onConfirm, tipo, themeColor, p
                                     key={i}
                                     onClick={() => handleSelectPreset(p)}
                                     className={`
-                                        text-left p-5 rounded-2xl border transition-all group
+                                        text-left p-5 rounded-2xl border-2 transition-all group
                                         ${isDark
                                             ? 'border-zinc-800 bg-zinc-900/50 hover:bg-zinc-800'
                                             : 'border-zinc-300 bg-zinc-50 hover:bg-zinc-100'
@@ -426,20 +479,20 @@ export const ModalCriarMeta = ({ onClose, isDark, onConfirm, tipo, themeColor, p
                                         <Icon size={24} style={{ color: p.color }} />
                                     </div>
                                     <h4 className={`font-bold mb-1 ${isDark ? 'text-white' : 'text-zinc-900'}`}>{p.title}</h4>
-                                    <p className={`text-xs leading-relaxed mb-3 ${isDark ? 'text-zinc-400' : 'text-zinc-600'}`}>{p.desc}</p>
+                                    <p className={`text-xs leading-relaxed mb-3 ${isDark ? 'text-zinc-400' : 'text-zinc-700'}`}>{p.desc}</p>
 
                                     <div className="flex items-center gap-2 text-[10px] uppercase font-bold tracking-wider">
-                                        <span className={`px-2 py-1 rounded ${isDark ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-200 text-zinc-600'}`}>Risco: {p.risk}</span>
+                                        <span className={`px-2 py-1 rounded ${isDark ? 'bg-zinc-800 text-zinc-400' : 'bg-zinc-300 text-zinc-700'}`}>Risco: {p.risk}</span>
                                     </div>
                                 </button>
                             )
                         })}
                         <button
                             onClick={() => setStep(2)}
-                            className={`col-span-1 sm:col-span-2 p-4 rounded-xl border border-dashed transition-all font-bold flex items-center justify-center gap-2 ${
+                            className={`col-span-1 sm:col-span-2 p-4 rounded-xl border-2 border-dashed transition-all font-bold flex items-center justify-center gap-2 ${
                                 isDark
                                     ? 'border-zinc-700 text-zinc-500 hover:text-white hover:border-zinc-500 hover:bg-zinc-900'
-                                    : 'border-zinc-400 text-zinc-600 hover:text-zinc-900 hover:border-zinc-600 hover:bg-zinc-100'
+                                    : 'border-zinc-500 text-zinc-700 hover:text-zinc-900 hover:border-zinc-600 hover:bg-zinc-100'
                             }`}
                         >
                             <Calculator size={20} />
@@ -449,33 +502,33 @@ export const ModalCriarMeta = ({ onClose, isDark, onConfirm, tipo, themeColor, p
                 ) : (
                     <div className="space-y-6 animate-[fade-in_0.3s_ease-out]">
                         {presetInfo && (
-                            <div className={`p-4 rounded-2xl border flex gap-4 items-start ${isDark ? 'bg-zinc-900/50 border-zinc-800' : 'bg-blue-50 border-blue-200'}`}>
+                            <div className={`p-4 rounded-2xl border-2 flex gap-4 items-start ${isDark ? 'bg-zinc-900/50 border-zinc-800' : 'bg-blue-50 border-blue-300'}`}>
                                 <Info className="text-blue-500 flex-shrink-0 mt-1" size={20} />
                                 <div>
                                     <h5 className={`font-bold text-sm ${isDark ? 'text-white' : 'text-zinc-900'}`}>Dica Financeira</h5>
-                                    <p className={`text-xs mt-1 ${isDark ? 'text-zinc-400' : 'text-zinc-700'}`}>{presetInfo.desc}</p>
+                                    <p className={`text-xs mt-1 ${isDark ? 'text-zinc-400' : 'text-zinc-800'}`}>{presetInfo.desc}</p>
                                 </div>
                             </div>
                         )}
 
                         <div className="space-y-4">
                             <div>
-                                <label className="text-xs font-bold text-zinc-500 uppercase ml-1 block mb-2">Nome do Objetivo</label>
-                                <input value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex: Minha Aposentadoria" className={`w-full border rounded-2xl p-4 focus:outline-none focus:border-blue-500 transition-colors ${isDark ? 'bg-zinc-900/50 border-zinc-700 text-white' : 'bg-white border-zinc-300 text-zinc-900'}`} />
+                                <label className={`text-xs font-bold uppercase ml-1 block mb-2 ${isDark ? 'text-zinc-500' : 'text-zinc-600'}`}>Nome do Objetivo</label>
+                                <input value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex: Minha Aposentadoria" className={`w-full border-2 rounded-2xl p-4 focus:outline-none focus:border-blue-500 transition-colors ${isDark ? 'bg-zinc-900/50 border-zinc-700 text-white' : 'bg-white border-zinc-400 text-zinc-900'}`} />
                             </div>
 
                             <div>
-                                <label className="text-xs font-bold text-zinc-500 uppercase ml-1 block mb-2">Valor Alvo</label>
+                                <label className={`text-xs font-bold uppercase ml-1 block mb-2 ${isDark ? 'text-zinc-500' : 'text-zinc-600'}`}>Valor Alvo</label>
                                 <div className="relative">
-                                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 font-bold">R$</span>
-                                    <input value={valor} type="text" onChange={e => setValor(formatInputCurrency(e.target.value))} placeholder="0,00" className={`w-full border rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-blue-500 transition-colors font-bold text-lg ${isDark ? 'bg-zinc-900/50 border-zinc-700 text-white' : 'bg-white border-zinc-300 text-zinc-900'}`} />
+                                    <span className={`absolute left-4 top-1/2 -translate-y-1/2 font-bold ${isDark ? 'text-zinc-500' : 'text-zinc-600'}`}>R$</span>
+                                    <input value={valor} type="text" onChange={e => setValor(formatInputCurrency(e.target.value))} placeholder="0,00" className={`w-full border-2 rounded-2xl py-4 pl-12 pr-4 focus:outline-none focus:border-blue-500 transition-colors font-bold text-lg ${isDark ? 'bg-zinc-900/50 border-zinc-700 text-white' : 'bg-white border-zinc-400 text-zinc-900'}`} />
                                 </div>
                             </div>
 
                             {!isInvestment && (
                                 <div>
-                                    <label className="text-xs font-bold text-zinc-500 uppercase ml-1 block mb-2">Data Alvo (Opcional)</label>
-                                    <input value={data} onChange={e => setData(formatDateInput(e.target.value))} placeholder="DD/MM/AA" maxLength={8} className={`w-full border rounded-2xl p-4 focus:outline-none focus:border-blue-500 transition-colors ${isDark ? 'bg-zinc-900/50 border-zinc-700 text-white' : 'bg-white border-zinc-300 text-zinc-900'}`} />
+                                    <label className={`text-xs font-bold uppercase ml-1 block mb-2 ${isDark ? 'text-zinc-500' : 'text-zinc-600'}`}>Data Alvo (Opcional)</label>
+                                    <input value={data} onChange={e => setData(formatDateInput(e.target.value))} placeholder="DD/MM/AA" maxLength={8} className={`w-full border-2 rounded-2xl p-4 focus:outline-none focus:border-blue-500 transition-colors ${isDark ? 'bg-zinc-900/50 border-zinc-700 text-white' : 'bg-white border-zinc-400 text-zinc-900'}`} />
                                 </div>
                             )}
                         </div>

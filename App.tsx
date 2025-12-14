@@ -4,7 +4,7 @@ import { Plus, Briefcase, TrendingUp, TrendingDown, Trash2, AlertCircle, X, Repe
 import { Sidebar } from './components/Sidebar';
 import { MobileNav } from './components/MobileNav';
 import { Header } from './components/Header';
-import { Card, ProgressBar, formatCurrency, ModalRegistrar, ModalCriarMeta, EducationalCard } from './components/UI';
+import { Card, ProgressBar, formatCurrency, ModalRegistrar, ModalCriarMeta, EducationalCard, PrivacyCurrency } from './components/UI';
 import { Transaction, Investment, FutureAccount } from './types';
 import { AuthProvider, useAuth } from './components/AuthContext';
 import { Login } from './components/Login';
@@ -114,31 +114,31 @@ const TelaCalendario = ({ transacoes, isDark, isPrivacyMode, themeColor }: any) 
     const selectedTransactions = selectedDay ? getDayTransactions(selectedDay) : [];
 
     return (
-        <div className="max-w-5xl mx-auto pb-32 md:pb-24 space-y-8 animate-[fade-in_0.5s_ease-out]">
-            
+        <div className="max-w-4xl mx-auto pb-32 md:pb-24 space-y-5 animate-[fade-in_0.5s_ease-out]">
+
             {/* Header & Controls Centered */}
-            <div className="flex flex-col items-center gap-4">
-                <h2 className={`text-3xl md:text-4xl font-black ${isDark ? 'text-white' : 'text-zinc-900'}`}>Calendário</h2>
-                
-                <div className={`flex items-center gap-6 px-6 py-3 rounded-full shadow-lg ${isDark ? 'bg-zinc-800' : 'bg-white border border-zinc-200'}`}>
-                    <button onClick={prevMonth} className="p-2 hover:bg-zinc-700/50 rounded-full transition text-zinc-400 hover:text-white"><ChevronLeft size={24}/></button>
-                    <span className="font-black uppercase tracking-widest text-sm w-40 text-center select-none">
+            <div className="flex flex-col items-center gap-3">
+                <h2 className={`text-2xl md:text-3xl font-black ${isDark ? 'text-white' : 'text-zinc-900'}`}>Calendário</h2>
+
+                <div className={`flex items-center gap-4 px-4 py-2 rounded-full shadow-lg ${isDark ? 'bg-zinc-800' : 'bg-white border border-zinc-200'}`}>
+                    <button onClick={prevMonth} className="p-1.5 hover:bg-zinc-700/50 rounded-full transition text-zinc-400 hover:text-white"><ChevronLeft size={20}/></button>
+                    <span className="font-black uppercase tracking-widest text-xs w-36 text-center select-none">
                         {currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
                     </span>
-                    <button onClick={nextMonth} className="p-2 hover:bg-zinc-700/50 rounded-full transition text-zinc-400 hover:text-white"><ChevronRight size={24}/></button>
+                    <button onClick={nextMonth} className="p-1.5 hover:bg-zinc-700/50 rounded-full transition text-zinc-400 hover:text-white"><ChevronRight size={20}/></button>
                 </div>
             </div>
 
             {/* Layout: Stacked Vertical */}
-            <div className="flex flex-col gap-8">
+            <div className="flex flex-col gap-5">
                 {/* Calendar Grid */}
-                <Card isDark={isDark} className="p-6 md:p-8 shadow-2xl">
-                    <div className="grid grid-cols-7 mb-6">
+                <Card isDark={isDark} className="p-4 md:p-5 shadow-2xl">
+                    <div className="grid grid-cols-7 mb-4">
                         {weekDays.map((d, i) => (
-                            <div key={i} className="text-center text-xs font-black text-zinc-500 py-2">{d}</div>
+                            <div key={i} className="text-center text-[10px] font-black text-zinc-500 py-1.5">{d}</div>
                         ))}
                     </div>
-                    <div className="grid grid-cols-7 gap-2 sm:gap-3">
+                    <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
                         {blanksArray.map((_, i) => (
                             <div key={`blank-${i}`} className="aspect-square"></div>
                         ))}
@@ -151,26 +151,26 @@ const TelaCalendario = ({ transacoes, isDark, isPrivacyMode, themeColor }: any) 
                             const isToday = day === new Date().getDate() && currentDate.getMonth() === new Date().getMonth() && currentDate.getFullYear() === new Date().getFullYear();
 
                             return (
-                                <button 
-                                    key={day} 
+                                <button
+                                    key={day}
                                     onClick={() => setSelectedDay(day)}
                                     className={`
-                                        aspect-square rounded-2xl flex flex-col items-center justify-center relative transition-all duration-300
-                                        ${isSelected 
-                                            ? `ring-2 ring-offset-2 ${isDark ? 'ring-offset-[#121214]' : 'ring-offset-white'}` 
+                                        aspect-square rounded-xl flex flex-col items-center justify-center relative transition-all duration-300
+                                        ${isSelected
+                                            ? `ring-2 ring-offset-1 ${isDark ? 'ring-offset-[#121214]' : 'ring-offset-white'}`
                                             : 'hover:bg-zinc-500/10'
                                         }
                                         ${isToday ? (isDark ? 'bg-zinc-800' : 'bg-zinc-100') : ''}
                                     `}
                                     style={{ '--tw-ring-color': isSelected ? themeColor : undefined } as React.CSSProperties}
                                 >
-                                    <span className={`text-sm font-bold ${isToday ? 'text-blue-500' : (isDark ? 'text-zinc-300' : 'text-zinc-700')}`}>{day}</span>
-                                    
+                                    <span className={`text-xs font-bold ${isToday ? 'text-blue-500' : (isDark ? 'text-zinc-300' : 'text-zinc-700')}`}>{day}</span>
+
                                     {/* Indicators */}
-                                    <div className="flex gap-1 mt-1.5 h-1.5">
-                                        {hasGain && <div className="w-1.5 h-1.5 rounded-full shadow-[0_0_5px_rgba(4,211,97,0.5)]" style={{ backgroundColor: themeColor }}></div>}
-                                        {hasInvest && <div className="w-1.5 h-1.5 rounded-full bg-blue-500 shadow-[0_0_5px_rgba(59,130,246,0.5)]"></div>}
-                                        {hasExpense && <div className="w-1.5 h-1.5 rounded-full bg-[#FF3366] shadow-[0_0_5px_rgba(239,68,68,0.5)]"></div>}
+                                    <div className="flex gap-0.5 mt-1 h-1">
+                                        {hasGain && <div className="w-1 h-1 rounded-full shadow-[0_0_4px_rgba(4,211,97,0.5)]" style={{ backgroundColor: themeColor }}></div>}
+                                        {hasInvest && <div className="w-1 h-1 rounded-full bg-blue-500 shadow-[0_0_4px_rgba(59,130,246,0.5)]"></div>}
+                                        {hasExpense && <div className="w-1 h-1 rounded-full bg-[#FF3366] shadow-[0_0_4px_rgba(239,68,68,0.5)]"></div>}
                                     </div>
                                 </button>
                             );
@@ -179,54 +179,54 @@ const TelaCalendario = ({ transacoes, isDark, isPrivacyMode, themeColor }: any) 
                 </Card>
 
                 {/* Details Section */}
-                <div className="space-y-4">
+                <div className="space-y-3">
                     <div className="flex items-center justify-between px-2">
-                        <h3 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-zinc-900'}`}>
-                            {selectedDay 
-                                ? `Dia ${selectedDay} de ${currentDate.toLocaleDateString('pt-BR', { month: 'long' })}` 
+                        <h3 className={`text-lg font-bold ${isDark ? 'text-white' : 'text-zinc-900'}`}>
+                            {selectedDay
+                                ? `Dia ${selectedDay} de ${currentDate.toLocaleDateString('pt-BR', { month: 'long' })}`
                                 : 'Detalhes do Dia'}
                         </h3>
                         {selectedDay && selectedTransactions.length > 0 && (
-                             <span className="text-xs font-bold px-3 py-1.5 rounded bg-zinc-800 text-zinc-400">
+                             <span className="text-[10px] font-bold px-2.5 py-1 rounded bg-zinc-800 text-zinc-400">
                                  {selectedTransactions.length} itens
                              </span>
                         )}
                     </div>
-                    
+
                     {!selectedDay ? (
-                        <div className={`h-40 rounded-3xl border-2 border-dashed flex flex-col items-center justify-center text-zinc-500 gap-3 ${isDark ? 'border-zinc-800 bg-zinc-900/20' : 'border-zinc-200 bg-zinc-50'}`}>
-                            <CalendarDays size={32} className="opacity-30"/>
-                            <p className="text-base font-medium">Selecione um dia acima</p>
+                        <div className={`h-32 rounded-3xl border-2 border-dashed flex flex-col items-center justify-center text-zinc-500 gap-2 ${isDark ? 'border-zinc-800 bg-zinc-900/20' : 'border-zinc-200 bg-zinc-50'}`}>
+                            <CalendarDays size={28} className="opacity-30"/>
+                            <p className="text-sm font-medium">Selecione um dia acima</p>
                         </div>
                     ) : selectedTransactions.length === 0 ? (
-                        <div className={`p-8 rounded-3xl ${isDark ? 'bg-[#121214]' : 'bg-white'} text-center text-zinc-500 shadow-sm`}>
-                            <p className="font-medium text-lg">Nenhuma movimentação neste dia.</p>
+                        <div className={`p-6 rounded-3xl ${isDark ? 'bg-[#121214]' : 'bg-white'} text-center text-zinc-500 shadow-sm`}>
+                            <p className="font-medium text-base">Nenhuma movimentação neste dia.</p>
                         </div>
                     ) : (
-                        <div className="space-y-3">
+                        <div className="space-y-2.5">
                             {selectedTransactions.map((t: any) => {
                                 const isGain = t.tipoPrincipal === 'ganho' || t.tipoPrincipal === 'entrada';
                                 const isInvest = t.subTipo === 'investimento';
                                 // Logic to determine display color
                                 const displayColor = isGain ? themeColor : isInvest ? themeColor : RED_COLOR;
-                                
+
                                 return (
-                                    <Card key={t.id} isDark={isDark} className="flex justify-between items-center py-5 px-6 hover:translate-x-1 transition-transform cursor-default">
-                                        <div className="flex items-center gap-4">
-                                            <div className={`w-3 h-3 rounded-full ring-4 ring-opacity-20`} style={{ backgroundColor: displayColor, '--tw-ring-color': displayColor } as React.CSSProperties}></div>
+                                    <Card key={t.id} isDark={isDark} className="flex justify-between items-center py-4 px-5 hover:translate-x-1 transition-transform cursor-default">
+                                        <div className="flex items-center gap-3">
+                                            <div className={`w-2.5 h-2.5 rounded-full ring-4 ring-opacity-20`} style={{ backgroundColor: displayColor, '--tw-ring-color': displayColor } as React.CSSProperties}></div>
                                             <div>
-                                                <p className="font-bold text-lg">{t.categoria}</p>
+                                                <p className="font-bold text-base">{t.categoria}</p>
                                                 <div className="flex items-center gap-2">
                                                    {(t.subTipo === 'fixo' || t.isFixoBase) && (
-                                                       <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 flex items-center gap-1">
-                                                           <Repeat size={10}/> Fixo
+                                                       <span className="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-zinc-800 text-zinc-400 flex items-center gap-1">
+                                                           <Repeat size={9}/> Fixo
                                                        </span>
                                                    )}
-                                                   <p className="text-sm text-zinc-500 uppercase">{t.subTipo === 'fixo' ? '' : t.subTipo || t.tipoPrincipal}</p>
+                                                   <p className="text-xs text-zinc-500 uppercase">{t.subTipo === 'fixo' ? '' : t.subTipo || t.tipoPrincipal}</p>
                                                 </div>
                                             </div>
                                         </div>
-                                        <span className="font-bold text-lg" style={{ color: displayColor }}>
+                                        <span className="font-bold text-base" style={{ color: displayColor }}>
                                             {isGain ? '+' : '-'} {formatCurrency(t.valor, isPrivacyMode)}
                                         </span>
                                     </Card>
@@ -416,7 +416,7 @@ const GraficoDonutSVG = ({ transacoes, isDark, isPrivacyMode, onVerTudo, themeCo
            <div className="mb-6 text-left">
               <span className={`text-xs md:text-sm font-bold uppercase tracking-widest block mb-2 ${isDark ? 'text-zinc-500' : 'text-zinc-400'}`}>Total de Despesas</span>
               <p className="text-4xl md:text-5xl font-black leading-none text-red-500">
-                 {formatCurrency(total, isPrivacyMode)}
+                 <PrivacyCurrency value={total} isPrivate={isPrivacyMode} />
               </p>
            </div>
            
@@ -430,7 +430,7 @@ const GraficoDonutSVG = ({ transacoes, isDark, isPrivacyMode, onVerTudo, themeCo
                        </span>
                     </div>
                     <span className={`text-lg font-bold pl-6 ${isDark ? 'text-white' : 'text-zinc-900'}`}>
-                       {formatCurrency(item.value, isPrivacyMode)}
+                       <PrivacyCurrency value={item.value} isPrivate={isPrivacyMode} />
                     </span>
                  </div>
               ))}
@@ -461,7 +461,7 @@ const GraficoDonutSVG = ({ transacoes, isDark, isPrivacyMode, onVerTudo, themeCo
                  </div>
                  <div className="text-right">
                     <span className="font-bold text-lg text-red-500">
-                      - {formatCurrency(item.valor, isPrivacyMode)}
+                      - <PrivacyCurrency value={item.valor} isPrivate={isPrivacyMode} />
                     </span>
                  </div>
               </div>
@@ -511,7 +511,7 @@ const TelaInicio = ({ transacoes, investimentos, futuro, isDark, isPrivacyMode, 
                 className="text-3xl sm:text-4xl md:text-7xl lg:text-8xl font-black tracking-tight mb-2 md:mb-3 transition-colors duration-500 break-all text-center px-2"
                 style={{ color: balanceColor }}
             >
-                {formatCurrency(saldo, isPrivacyMode)}
+                <PrivacyCurrency value={saldo} isPrivate={isPrivacyMode} />
             </h1>
 
             <p className={`text-xs md:text-sm font-medium tracking-wide ${isDark ? 'text-white/40' : 'text-zinc-500'}`}>Receitas - Despesas</p>
@@ -528,7 +528,7 @@ const TelaInicio = ({ transacoes, investimentos, futuro, isDark, isPrivacyMode, 
             <div className="w-full">
                 <p className={`text-xs md:text-base font-bold uppercase tracking-wider mb-1 ${isDark ? 'text-white/60' : 'text-zinc-600'}`}>Total Investido</p>
                 <p className="text-2xl md:text-4xl font-black transition-colors duration-500 break-all" style={{ color: themeColor }}>
-                    {formatCurrency(totalInvestido, isPrivacyMode)}
+                    <PrivacyCurrency value={totalInvestido} isPrivate={isPrivacyMode} />
                 </p>
             </div>
          </div>
@@ -541,7 +541,7 @@ const TelaInicio = ({ transacoes, investimentos, futuro, isDark, isPrivacyMode, 
             <div className="w-full">
                 <p className={`text-xs md:text-base font-bold uppercase tracking-wider mb-1 ${isDark ? 'text-white/60' : 'text-zinc-600'}`}>Patrimônio Total</p>
                 <p className="text-2xl md:text-4xl font-black transition-colors duration-500 break-all" style={{ color: themeColor }}>
-                    {formatCurrency(patrimonioTotal, isPrivacyMode)}
+                    <PrivacyCurrency value={patrimonioTotal} isPrivate={isPrivacyMode} />
                 </p>
             </div>
          </div>
@@ -565,7 +565,7 @@ const TelaInicio = ({ transacoes, investimentos, futuro, isDark, isPrivacyMode, 
             </div>
             <div className="w-full">
                 <p className="text-2xl md:text-4xl font-black transition-colors duration-500 break-all" style={{ color: themeColor }}>
-                    {formatCurrency(totalGanhos, isPrivacyMode)}
+                    <PrivacyCurrency value={totalGanhos} isPrivate={isPrivacyMode} />
                 </p>
                 <p className="text-xs text-zinc-500 uppercase tracking-wider font-bold mt-2">Total registrado</p>
             </div>
@@ -587,7 +587,7 @@ const TelaInicio = ({ transacoes, investimentos, futuro, isDark, isPrivacyMode, 
             </div>
             <div className="w-full">
                 <p className="text-2xl md:text-4xl font-black break-all" style={{ color: RED_COLOR }}>
-                    {formatCurrency(totalGastos, isPrivacyMode)}
+                    <PrivacyCurrency value={totalGastos} isPrivate={isPrivacyMode} />
                 </p>
                 <p className="text-xs text-zinc-500 uppercase tracking-wider font-bold mt-2">Total registrado</p>
             </div>
